@@ -1,0 +1,32 @@
+name: diamond
+
+# A diamond DAG: extract runs first, then transform-a and transform-b run
+# concurrently (both depend only on extract), then load joins them. Wall-clock is
+# ~7s (2 + max(3,3) + 2) rather than 10s, because the two transforms overlap.
+steps:
+  - name: extract
+    uses: sleep
+    with:
+      seconds: 2
+      message: "extracted 100 rows"
+
+  - name: transform-a
+    uses: sleep
+    with:
+      seconds: 3
+      message: "transformed (branch A)"
+    dependsOn: [extract]
+
+  - name: transform-b
+    uses: sleep
+    with:
+      seconds: 3
+      message: "transformed (branch B)"
+    dependsOn: [extract]
+
+  - name: load
+    uses: sleep
+    with:
+      seconds: 2
+      message: "loaded into warehouse"
+    dependsOn: [transform-a, transform-b]

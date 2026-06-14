@@ -1,0 +1,14 @@
+# build artifacts
+*.exe
+
+# secrets
+.env
+
+# personal checklist (left ignored per existing setup — consider committing it)
+todo.md
+
+# runtime state (journals) and human-in-the-loop gate scratch
+*-journal.json
+dr-journal.json
+.approved
+.approval-needed.txt

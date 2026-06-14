@@ -1,0 +1,27 @@
+name: retry-demo
+
+# Demonstrates per-step retries with exponential backoff. `flaky-call` fails its
+# first two attempts (failUntil: 2) then succeeds on the third; the retry block
+# waits 200ms, then 400ms between attempts.
+steps:
+  - name: prep
+    uses: echo
+    with:
+      message: "prepared inputs"
+
+  - name: flaky-call
+    uses: flaky
+    with:
+      failUntil: 2
+    dependsOn: [prep]
+    retry:
+      maxAttempts: 4
+      baseDelay: 200ms
+      multiplier: 2
+      maxDelay: 2s
+
+  - name: finalize
+    uses: echo
+    with:
+      message: "finalized"
+    dependsOn: [flaky-call]

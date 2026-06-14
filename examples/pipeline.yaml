@@ -1,0 +1,39 @@
+name: demo
+
+# Each step's `uses` names a Go handler registered in the binary (handlers.go).
+# `with` supplies its params; `dependsOn` declares upstream steps (used for
+# ordering and parallelism in Phase 4 — for now steps run top to bottom).
+steps:
+  - name: fetch
+    uses: sleep
+    with:
+      seconds: 2
+      message: "fetched 100 records"
+
+  - name: parse
+    uses: sleep
+    with:
+      seconds: 2
+      message: "parsed 100 records"
+    dependsOn: [fetch]
+
+  - name: transform
+    uses: sleep
+    with:
+      seconds: 2
+      message: "transformed 100 records"
+    dependsOn: [parse]
+
+  - name: validate
+    uses: sleep
+    with:
+      seconds: 2
+      message: "validated 100 records"
+    dependsOn: [transform]
+
+  - name: publish
+    uses: sleep
+    with:
+      seconds: 2
+      message: "published 100 records"
+    dependsOn: [validate]

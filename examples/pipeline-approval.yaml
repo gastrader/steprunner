@@ -1,0 +1,27 @@
+name: approval
+
+# Human-in-the-loop: `approval` is a gate that pauses the pipeline until the
+# signal file `.approved` exists. Running this pipeline builds the artifact, then
+# pauses; create `.approved` (e.g. `touch .approved`) and re-run `dr run` to let
+# the deploy proceed.
+steps:
+  - name: build
+    uses: sleep
+    with:
+      seconds: 1
+      message: "built artifact"
+
+  - name: approval
+    uses: gate
+    with:
+      signal: ".approved"
+      marker: ".approval-needed.txt"
+      message: "Deploy to prod needs sign-off"
+    dependsOn: [build]
+
+  - name: deploy
+    uses: sleep
+    with:
+      seconds: 1
+      message: "deployed to prod"
+    dependsOn: [approval]
